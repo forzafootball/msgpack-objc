@@ -225,6 +225,10 @@ id objectForMessagePackObject(msgpack_object object)
                 NSData *data = [NSData dataWithBytes:object.via.ext.ptr length:object.via.ext.size];
                 return [[class alloc] initWithMessagePackData:data extensionType:type];
             }
+
+            // Without this return, an unregistered extension type would fall through into the
+            // array case and read the extension's bytes as an array.
+            return nil;
         }
 
         case MSGPACK_OBJECT_ARRAY: {
@@ -233,11 +237,18 @@ id objectForMessagePackObject(msgpack_object object)
                 return @[];
             }
 
+            // NSArray throws on a nil element, and an element unpacks to nil when it's a nil,
+            // an invalid UTF-8 string or an unregistered extension. Like a nil map value, such an
+            // element is omitted, so the array can be shorter than the packed one.
             id objects[array_length];
+            NSUInteger count = 0;
             for (int i = 0; i < array_length; ++i) {
-                objects[i] = objectForMessagePackObject(object.via.array.ptr[i]);
+                id element = objectForMessagePackObject(object.via.array.ptr[i]);
+                if (element != nil) {
+                    objects[count++] = element;
+                }
             }
-            return [[NSArray alloc] initWithObjects:objects count:array_length];
+            return [[NSArray alloc] initWithObjects:objects count:count];
         }
 
         case MSGPACK_OBJECT_MAP: {

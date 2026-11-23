@@ -167,4 +167,36 @@
     }
 }
 
+#pragma mark - Nil array elements
+
+- (void)testNilArrayElementsInMapAreOmitted {
+    // {"hits": [nil, nil], "penalties": [2, 6]}
+    const uint8_t bytes[] = {0x82,
+                             0xa4, 'h', 'i', 't', 's', 0x92, 0xc0, 0xc0,
+                             0xa9, 'p', 'e', 'n', 'a', 'l', 't', 'i', 'e', 's', 0x92, 0x02, 0x06};
+    NSDictionary *unpacked = [MessagePack unpackData:[NSData dataWithBytes:bytes length:sizeof(bytes)]];
+    XCTAssertEqualObjects(unpacked, (@{@"hits": @[], @"penalties": @[@2, @6]}));
+}
+
+- (void)testNilArrayElementsAreOmitted {
+    // [nil, 1, nil]
+    const uint8_t bytes[] = {0x93, 0xc0, 0x01, 0xc0};
+    NSArray *unpacked = [MessagePack unpackData:[NSData dataWithBytes:bytes length:sizeof(bytes)]];
+    XCTAssertEqualObjects(unpacked, @[@1]);
+}
+
+- (void)testUnregisteredExtensionInArrayIsOmitted {
+    // [ext type 5 with one byte, 1]
+    const uint8_t bytes[] = {0x92, 0xd4, 0x05, 0x00, 0x01};
+    NSArray *unpacked = [MessagePack unpackData:[NSData dataWithBytes:bytes length:sizeof(bytes)]];
+    XCTAssertEqualObjects(unpacked, @[@1]);
+}
+
+- (void)testInvalidUTF8StringInArrayIsOmitted {
+    // ["\xff", 1]
+    const uint8_t bytes[] = {0x92, 0xa1, 0xff, 0x01};
+    NSArray *unpacked = [MessagePack unpackData:[NSData dataWithBytes:bytes length:sizeof(bytes)]];
+    XCTAssertEqualObjects(unpacked, @[@1]);
+}
+
 @end

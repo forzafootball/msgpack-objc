@@ -4,7 +4,8 @@ If you need configurability, there are other, more advanced libraries, for examp
 
 This library will always try to use sane defaults. If any nil value is encountered in the MessagePack-data, the object will
 be omitted instead of returning an `[NSNull null]`. This means that there can be no nil objects in dictionaries, and object-less
-keys will be lost in translation.
+keys will be lost in translation. Arrays drop their nil elements the same way, so `[nil, 1]` unpacks to `@[@1]`. An invalid
+UTF-8 string or an unregistered extension type unpacks to nil, and is omitted too.
 
 ### Example usage:
 ```objc
