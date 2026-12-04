@@ -9,7 +9,7 @@ UTF-8 string or an unregistered extension type unpacks to nil, and is omitted to
 
 ### Example usage:
 ```objc
-#import <msgpack-objc/MessagePack.h>
+#import <MessagePack/MessagePack.h>
 
 NSDictionary *dictionary = @{@"name": @"msgpack-objc"};
 
@@ -35,3 +35,11 @@ You can add native serialization for your own classes by conforming to protocol 
 ```c
 [MessagePack registerClass:Person.class forExtensionType:14];
 ```
+
+## Installation and development
+
+The repo is a Swift package (`Package.swift`) and a CocoaPods pod (`MessagePack.podspec`), and both use the same `vX.Y.Z` tag.
+Run the tests with `swift test`, or open `Package.swift` in Xcode.
+
+The C part of [msgpack-c](https://github.com/msgpack/msgpack-c) `cpp-3.2.0` is copied into `msgpack-c/` (Boost license, see `msgpack-c/LICENSE_1_0.txt`).
+The Swift package compiles it into the `MessagePack` target and keeps its headers private. The pod still depends on the `msgpack-c` pod instead.

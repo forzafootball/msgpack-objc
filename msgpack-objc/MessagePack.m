@@ -6,8 +6,13 @@
 //  Copyright © 2017 FootballAddicts AB. All rights reserved.
 //
 
-#import "MessagePack.h"
+#import <MessagePack/MessagePack.h>
+// CocoaPods gets msgpack-c from its own pod, SwiftPM compiles the copy in msgpack-c/ into this target.
+#if __has_include(<msgpack-c/msgpack.h>)
 #import <msgpack-c/msgpack.h>
+#else
+#import "msgpack.h"
+#endif
 
 @implementation MessagePack
 
