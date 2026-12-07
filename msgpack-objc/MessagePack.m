@@ -6,8 +6,8 @@
 //  Copyright © 2017 FootballAddicts AB. All rights reserved.
 //
 
-#import "MessagePack.h"
-#import <msgpack-c/msgpack.h>
+#import <MessagePack/MessagePack.h>
+#import "msgpack.h"
 
 @implementation MessagePack
 

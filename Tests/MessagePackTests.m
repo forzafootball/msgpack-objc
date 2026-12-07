@@ -7,7 +7,7 @@
 //
 
 #import <XCTest/XCTest.h>
-#import "MessagePack.h"
+#import <MessagePack/MessagePack.h>
 
 #pragma mark - MessagePackSerializable object
 
@@ -91,7 +91,7 @@
 @implementation MessagePackTests
 
 - (void)testJSONUnpackPerformance {
-    NSString *path = [[NSBundle bundleForClass:self.class] pathForResource:@"testdata" ofType:@"json" inDirectory:nil];
+    NSString *path = [SWIFTPM_MODULE_BUNDLE pathForResource:@"testdata" ofType:@"json" inDirectory:nil];
     NSData *JSONData = [NSData dataWithContentsOfFile:path];
     [self measureBlock:^{
         [NSJSONSerialization JSONObjectWithData:JSONData options:0 error:nil];
@@ -99,7 +99,7 @@
 }
 
 - (void)testMessagePackUnpackPerformance {
-    NSString *path = [[NSBundle bundleForClass:self.class] pathForResource:@"testdata" ofType:@"msgpack" inDirectory:nil];
+    NSString *path = [SWIFTPM_MODULE_BUNDLE pathForResource:@"testdata" ofType:@"msgpack" inDirectory:nil];
     NSData *messagePackData = [NSData dataWithContentsOfFile:path];
     [self measureBlock:^{
         [MessagePack unpackData:messagePackData];
