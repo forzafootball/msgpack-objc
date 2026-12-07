@@ -9,13 +9,6 @@
 #import <XCTest/XCTest.h>
 #import <MessagePack/MessagePack.h>
 
-// SwiftPM copies test resources into a separate bundle, exposed to ObjC as SWIFTPM_MODULE_BUNDLE.
-#if SWIFT_PACKAGE
-#define MessagePackTestsBundle(testCase) SWIFTPM_MODULE_BUNDLE
-#else
-#define MessagePackTestsBundle(testCase) [NSBundle bundleForClass:[testCase class]]
-#endif
-
 #pragma mark - MessagePackSerializable object
 
 @interface Person : NSObject <NSSecureCoding, MessagePackSerializable>
@@ -98,7 +91,7 @@
 @implementation MessagePackTests
 
 - (void)testJSONUnpackPerformance {
-    NSString *path = [MessagePackTestsBundle(self) pathForResource:@"testdata" ofType:@"json" inDirectory:nil];
+    NSString *path = [SWIFTPM_MODULE_BUNDLE pathForResource:@"testdata" ofType:@"json" inDirectory:nil];
     NSData *JSONData = [NSData dataWithContentsOfFile:path];
     [self measureBlock:^{
         [NSJSONSerialization JSONObjectWithData:JSONData options:0 error:nil];
@@ -106,7 +99,7 @@
 }
 
 - (void)testMessagePackUnpackPerformance {
-    NSString *path = [MessagePackTestsBundle(self) pathForResource:@"testdata" ofType:@"msgpack" inDirectory:nil];
+    NSString *path = [SWIFTPM_MODULE_BUNDLE pathForResource:@"testdata" ofType:@"msgpack" inDirectory:nil];
     NSData *messagePackData = [NSData dataWithContentsOfFile:path];
     [self measureBlock:^{
         [MessagePack unpackData:messagePackData];
